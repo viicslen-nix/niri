@@ -18,7 +18,7 @@ Wayland compositor, with home-manager settings, window rules and keybinds.
 > starts `desktop-shell.target`; the root repo's shell module binds the
 > selected shell to it.
 
-Why things are the way they are: [CONTEXT.md](./CONTEXT.md).
+Why things are the way they are: [docs/context](docs/context/README.md).
 
 ## Outputs
 
@@ -206,7 +206,7 @@ builds the system.
 │       ├── default.nix       # core binds, menus, launcher, scratchpad
 │       ├── screenshots.nix
 │       └── screenrecording.nix
-├── CONTEXT.md                # why things are the way they are
+├── docs/context/             # why things are the way they are
 └── Justfile
 ```
 

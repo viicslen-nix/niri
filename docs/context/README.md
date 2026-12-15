@@ -1,7 +1,7 @@
 # CONTEXT
 
 Why this flake looks the way it does. Options and binds are documented in
-[README.md](./README.md).
+[README.md](../../README.md).
 
 ## DMS's binds win over ours
 
