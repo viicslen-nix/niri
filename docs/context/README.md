@@ -24,19 +24,19 @@ expression. It lived in the consuming repo's overlays until this flake's own
 module check failed without it; here it travels with the only package that
 needs it. Drop it once niri-flake moves to `libdisplay-info_0_3`.
 
-## Scratchpads
+## No scratchpad here
 
-niri-scratchpad moves stashed windows to a workspace it finds by the hardcoded
-name `stash`, and skips stashing when that workspace is missing. The old
-`workspaces.statch.name = "Scratchpad"` rendered `workspace "Scratchpad"`, so
-windows were never stashed. The workspace is visible in bars; upstream's
-hidden-workspace variant depends on a draft niri PR.
+niri has no hidden workspaces, so every niri scratchpad tool parks windows on a
+real workspace, and that workspace shows in bars. This flake used
+niri-scratchpad, whose hardcoded `stash` workspace sat in the DMS bar. DMS's own
+scratchpad parks windows on a workspace named `scratchpad`, which its bar
+filters out, so the scratchpad binds now live in the dms flake. A real hidden
+workspace needs niri PR #2997, which is still a draft.
 
-`create` starts the register daemon itself on first use, so nothing has to run
-at startup.
+## `spawn` takes argv
 
-niri's `spawn` takes argv, not a command line. `spawn "niri-scratchpad create 1"`
-looks for a binary literally named that and fails without a message. Pass each
+niri's `spawn` takes argv, not a command line. `spawn "dms ipc call …"` looks
+for a binary literally named that and fails without a message. Pass each
 argument separately, or use `spawn "sh" "-c" "…"` when you need a shell.
 
 ## Launcher entries for unset apps
@@ -96,10 +96,3 @@ commit because a branch tarball's sha256 changes on the next push.
 `nix fmt` runs treefmt, whose statix step is `statix fix`. That silently skips
 lints it cannot fix, repeated keys (W20) among them, so `checks.<system>.statix`
 runs `statix check` on its own to fail on those.
-
-## niri-scratchpad follows our rust-overlay
-
-niri-scratchpad's lock pins rust-overlay `0760133`, whose `lib/mk-aggregated.nix`
-still reads `stdenv.isLinux` / `stdenv.isDarwin`; nixpkgs warns on both at every
-host eval. Following a current rust-overlay clears them. Dropping the `follows`
-brings the warnings back until upstream bumps its lock.

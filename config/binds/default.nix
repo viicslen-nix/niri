@@ -219,11 +219,6 @@ in {
       "XF86AudioPrev".action = spawn playerctl "previous";
       "XF86AudioNext".action = spawn playerctl "next";
 
-      # Not Mod+M: DMS's included binds.kdl loads after hm.kdl and takes it.
-      "Mod+X".action = spawn "niri-scratchpad" "create" "1";
-      "Mod+Shift+X".action = spawn "niri-scratchpad" "create" "1" "--as-float";
-      "Mod+Ctrl+X".action = spawn "niri-scratchpad" "delete" "1";
-
       # Application launcher menu
       "Mod+A".action = sh "${mkMenu ([
           {

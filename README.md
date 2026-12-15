@@ -82,7 +82,7 @@ preset imports `nixosModules.default`.
 | | |
 | --- | --- |
 | Compositor | `programs.niri` with `niri-unstable` from niri-flake's overlay |
-| Packages | [niri-scratchpad](https://github.com/argosnothing/niri-scratchpad), Adwaita icons, fonts and Qt themes |
+| Packages | Adwaita icons, fonts and Qt themes |
 | Polkit | niri-flake's own agent is disabled |
 | Portals | `xdg-desktop-portal-wlr` handles Screenshot; everything else uses gnome, then gtk |
 
@@ -90,7 +90,7 @@ preset imports `nixosModules.default`.
 
 | File | Contents |
 | --- | --- |
-| `settings.nix` | `prefer-no-csd`, no hotkey overlay at startup, xwayland-satellite, screenshots to `~/Pictures/Screenshots/`, cursor hidden while typing and after 2s, mouse warp to focus, focus-follows-mouse, `compose:rwin`, 16px gaps, 4px borders, single column centred, column presets 30/48/65/95% (default 95%), window height presets 40/50/60%, the `stash` workspace niri-scratchpad needs. Starts gnome-keyring (secrets) and `desktop-shell.target`. |
+| `settings.nix` | `prefer-no-csd`, no hotkey overlay at startup, xwayland-satellite, screenshots to `~/Pictures/Screenshots/`, cursor hidden while typing and after 2s, mouse warp to focus, focus-follows-mouse, `compose:rwin`, 16px gaps, 4px borders, single column centred, column presets 30/48/65/95% (default 95%), window height presets 40/50/60%. Starts gnome-keyring (secrets) and `desktop-shell.target`. |
 | `rules.nix` | 8px rounded corners with clipping; Ferdium floats on the right at 50% and is blocked from screencasts; the Flameshot overlay and Satty open floating and fullscreen; the DMS blurred wallpaper layer goes in the backdrop |
 | `binds/` | The keybinds below. Menus are wlr-which-key popups anchored bottom-right. |
 
@@ -137,14 +137,6 @@ the [lib subflake](https://github.com/viicslen-nix/lib).
 | `Mod+Ctrl+H` / `Mod+Ctrl+L`, `Mod+Down` / `Mod+Up` | Focus workspace down / up |
 | `Mod+Shift+H` / `Mod+Shift+L` (or arrows) | Focus monitor left / right |
 | `Mod+Shift+Alt+H/J/K/L` (or Left/Right) | Move workspace to monitor |
-
-**Scratchpad** (niri-scratchpad register 1)
-
-| Keys | Action |
-| --- | --- |
-| `Mod+X` | Assign the focused window, or toggle it |
-| `Mod+Shift+X` | Same, floating the window on first assign |
-| `Mod+Ctrl+X` | Release the register and restore its window |
 
 **Applications**
 
@@ -203,7 +195,7 @@ builds the system.
 │   ├── settings.nix          # compositor settings
 │   ├── rules.nix             # window and layer rules
 │   └── binds/
-│       ├── default.nix       # core binds, menus, launcher, scratchpad
+│       ├── default.nix       # core binds, menus, launcher
 │       ├── screenshots.nix
 │       └── screenrecording.nix
 ├── docs/context/             # why things are the way they are
