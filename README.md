@@ -135,7 +135,7 @@ the [lib subflake](https://github.com/viicslen-nix/lib).
 | `Mod+1`…`Mod+0` | Focus workspace 1–10 |
 | `Mod+Shift+1`…`Mod+Shift+0` | Move column to workspace 1–10 |
 | `Mod+Ctrl+H` / `Mod+Ctrl+L`, `Mod+Down` / `Mod+Up` | Focus workspace down / up |
-| `Mod+Shift+H` / `Mod+Shift+L` (or arrows) | Focus monitor left / right |
+| `Mod+Shift+H/J/K/L` (or arrows) | Focus monitor left / down / up / right |
 | `Mod+Shift+Alt+H/J/K/L` (or Left/Right) | Move workspace to monitor |
 
 **Applications**

@@ -193,6 +193,10 @@ in {
       "Mod+Shift+L".action = focus-monitor-right;
       "Mod+Shift+Left".action = focus-monitor-left;
       "Mod+Shift+Right".action = focus-monitor-right;
+      "Mod+Shift+K".action = focus-monitor-up;
+      "Mod+Shift+J".action = focus-monitor-down;
+      "Mod+Shift+Up".action = focus-monitor-up;
+      "Mod+Shift+Down".action = focus-monitor-down;
 
       # Move workspace between monitors
       "Mod+Shift+Alt+H".action = move-workspace-to-monitor-left;
