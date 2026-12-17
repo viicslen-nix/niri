@@ -10,30 +10,13 @@
 
 </div>
 
-A NixOS module for the [niri](https://github.com/YaLTeR/niri) scrollable-tiling
-Wayland compositor, with home-manager settings, window rules and keybinds.
+Enable one option and you get the [niri](https://github.com/YaLTeR/niri)
+compositor, its portals, and a home-manager config with settings, window rules
+and keybinds for every user. The desktop shell (DMS, Noctalia, …) is not part
+of it: niri only starts `desktop-shell.target`, and the shell binds itself to
+that.
 
-> [!NOTE]
-> The desktop shell (DMS, Noctalia, …) is not part of this flake. niri only
-> starts `desktop-shell.target`; the root repo's shell module binds the
-> selected shell to it.
-
-Why things are the way they are: [docs/context](docs/context/README.md).
-
-## Outputs
-
-| Output | What it is |
-| --- | --- |
-| `nixosModules.default` | The module; declares `modules.desktop.niri` |
-| `nixosModules.niri` | Alias of `default` |
-| `formatter.<system>` | treefmt wrapper: deadnix, statix, alejandra |
-| `checks.<system>.treefmt` | Fails if `nix fmt` would change anything |
-| `checks.<system>.statix` | `statix check`, which catches what `statix fix` skips (repeated keys) |
-| `checks.x86_64-linux.default` | Evaluates a minimal NixOS + home-manager system with the module enabled |
-
-`<system>` is `x86_64-linux` or `aarch64-linux`.
-
-## Usage
+## Use it
 
 ```nix
 # flake.nix
@@ -50,156 +33,76 @@ inputs.niri = {
 
   modules.desktop.niri = {
     enable = true;
-    # All optional. When null, falls back to home-manager's
-    # modules.functionality.defaults.<name>; binds for unset apps are skipped.
-    terminal = pkgs.ghostty;
+    terminal = pkgs.ghostty;  # all optional, see below
     browser = pkgs.firefox;
-    editor = pkgs.zed-editor;
-    fileManager = pkgs.nautilus;
-    passwordManager = pkgs._1password-gui; # launched with --quick-access
   };
 }
 ```
 
-In this repo the root flake takes it as `path:./flakes/niri`, and the `desktop`
-preset imports `nixosModules.default`.
-
-### Options
-
-| Option | Type | Default |
-| --- | --- | --- |
-| `modules.desktop.niri.enable` | bool | `false` |
-| `modules.desktop.niri.terminal` | package or null | `null` |
-| `modules.desktop.niri.browser` | package or null | `null` |
-| `modules.desktop.niri.editor` | package or null | `null` |
-| `modules.desktop.niri.fileManager` | package or null | `null` |
-| `modules.desktop.niri.passwordManager` | package or null | `null` |
+The app options (`terminal`, `browser`, `editor`, `fileManager`,
+`passwordManager`) take a package or `null`. When `null`, the binds fall back to
+home-manager's `modules.functionality.defaults.<name>`, and the bind is skipped
+if that is unset too.
 
 ## What it sets up
 
-**NixOS**
-
 | | |
 | --- | --- |
-| Compositor | `programs.niri` with `niri-unstable` from niri-flake's overlay |
-| Packages | Adwaita icons, fonts and Qt themes |
-| Polkit | niri-flake's own agent is disabled |
-| Portals | `xdg-desktop-portal-wlr` handles Screenshot; everything else uses gnome, then gtk |
+| **Compositor** | `niri-unstable` from niri-flake's overlay |
+| **Portals** | Screenshot via wlr, everything else gnome then gtk |
+| **Packages** | Adwaita icons, fonts, Qt themes |
+| **Settings** | 16px gaps, 4px borders, columns at 30/48/65/95% (default 95%), focus-follows-mouse, screenshots in `~/Pictures/Screenshots/` |
+| **Autostart** | gnome-keyring (secrets), `desktop-shell.target` |
+| **Rules** | Rounded corners; Ferdium floats right and hides from screencasts; Flameshot and Satty open floating fullscreen |
+| **Binds** | Vim-style navigation, wlr-which-key menus for apps, screenshots and recording |
 
-**home-manager** — only when home-manager is loaded, via `home-manager.sharedModules`.
-
-| File | Contents |
-| --- | --- |
-| `settings.nix` | `prefer-no-csd`, no hotkey overlay at startup, xwayland-satellite, screenshots to `~/Pictures/Screenshots/`, cursor hidden while typing and after 2s, mouse warp to focus, focus-follows-mouse, `compose:rwin`, 16px gaps, 4px borders, single column centred, column presets 30/48/65/95% (default 95%), window height presets 40/50/60%. Starts gnome-keyring (secrets) and `desktop-shell.target`. |
-| `rules.nix` | 8px rounded corners with clipping; Ferdium floats on the right at 50% and is blocked from screencasts; the Flameshot overlay and Satty open floating and fullscreen; the DMS blurred wallpaper layer goes in the backdrop |
-| `binds/` | The keybinds below. Menus are wlr-which-key popups anchored bottom-right. |
-
-The binds get `niriLib`, the `wayland` helpers (`mkMenu`, `mkRecordCmd`) from
-the [lib subflake](https://github.com/viicslen-nix/lib).
+The home-manager half is added through `home-manager.sharedModules`, only when
+home-manager is loaded.
 
 ## Keybinds
 
-`Mod` is Super. Directions follow vim: H/J/K/L.
-
-> [!IMPORTANT]
-> On DMS hosts, DMS's `dms/binds.kdl` is included after these and overrides any
-> key both define (it takes `Mod+M`, for one). Check
-> `~/.config/niri/dms/binds.kdl` before picking a new key.
+`Mod` is Super; directions are H/J/K/L. On DMS hosts DMS's own binds load
+after these and win any key both define, so check
+`~/.config/niri/dms/binds.kdl` before picking a new one.
 
 <details>
-<summary><b>Full keybind reference</b></summary>
-
-**Windows**
+<summary><b>All keybinds</b></summary>
 
 | Keys | Action |
 | --- | --- |
 | `Mod+Q` | Close window |
 | `Mod+T` | Toggle floating |
-| `Mod+F` | Maximize column |
-| `Mod+Shift+F` | Fullscreen |
-| `Mod+Ctrl+F` | Toggle windowed fullscreen |
-| `Mod+Alt+F` | Maximize window to edges |
+| `Mod+F` / `Mod+Shift+F` | Maximize column / fullscreen |
+| `Mod+Ctrl+F` / `Mod+Alt+F` | Windowed fullscreen / maximize to edges |
 | `Mod+Ctrl+Space` | Toggle tabbed column |
-| `Mod+H` / `Mod+L`, `Mod+Left` / `Mod+Right` | Focus column left / right |
-| `Mod+K` / `Mod+J` | Focus window up / down |
-| `Mod+Tab` / `Mod+Shift+Tab` | Focus next / previous (window, then column) |
-| `Mod+W` | Menu: focus `h/j/k/l`, column width `1-4` (30/48/65/95%) |
-| `Mod+Shift+W` | Menu: move column/window `h/j/k/l` |
-| `Mod+Z` | Menu: resize `h/l` column width, `k/j` window height (±40) |
+| `Mod+H/J/K/L`, arrows | Focus column / window |
+| `Mod+Tab` / `Mod+Shift+Tab` | Focus next / previous |
+| `Mod+W` | Menu: focus, column width presets |
+| `Mod+Shift+W` | Menu: move column or window |
+| `Mod+Z` | Menu: resize |
 | `Mod+O` | Hotkey overlay |
-
-**Workspaces and monitors**
-
-| Keys | Action |
-| --- | --- |
-| `Mod+1`…`Mod+0` | Focus workspace 1–10 |
-| `Mod+Shift+1`…`Mod+Shift+0` | Move column to workspace 1–10 |
-| `Mod+Ctrl+H` / `Mod+Ctrl+L`, `Mod+Down` / `Mod+Up` | Focus workspace down / up |
-| `Mod+Shift+H/J/K/L` (or arrows) | Focus monitor left / down / up / right |
-| `Mod+Shift+Alt+H/J/K/L` (or Left/Right) | Move workspace to monitor |
-
-**Applications**
-
-| Keys | Action |
-| --- | --- |
-| `Mod+Return` | Terminal |
-| `Mod+B` | Browser |
-| `Mod+E` | File manager |
+| `Mod+1`…`0` / `Mod+Shift+1`…`0` | Focus / move column to workspace |
+| `Mod+Ctrl+H/L`, `Mod+Up/Down` | Focus workspace up / down |
+| `Mod+Shift+H/J/K/L` | Focus monitor |
+| `Mod+Shift+Alt+H/J/K/L` | Move workspace to monitor |
+| `Mod+Return` / `Mod+B` / `Mod+E` | Terminal / browser / file manager |
 | `Ctrl+Shift+Space` | Password manager quick access |
-| `Mod+A` | Menu: `s` Ferdium, `l` Legcord, and when configured `e` file manager, `t` terminal, `b` browser, `p` password manager, `n` editor |
-
-**Screenshots**
-
-| Keys | Action |
-| --- | --- |
-| `Mod+Shift+S` | Menu: `s` save and copy, `c` clipboard only (each then `a` all monitors, `m` focused monitor, `w` focused window, `r` region), `f` Flameshot, `e` capture the focused monitor and crop in Satty |
-| `Mod+Ctrl+S` | niri: screenshot window |
-| `Mod+Ctrl+Shift+S` | niri: screenshot screen |
-
-**Screen recording** (wl-screenrec, saved to `~/Videos/Recordings/`)
-
-| Keys | Action |
-| --- | --- |
-| `Mod+Shift+R` | Menu: `a` focused monitor, `m` pick a monitor (wofi), `r` region (slurp), `q` stop |
-
-**Other**
-
-| Keys | Action |
-| --- | --- |
-| `Mod+Insert` / `Mod+Shift+Insert` | Dynamic cast: window / monitor |
-| `Mod+Delete` | Clear dynamic cast target |
-| `XF86AudioPlay` / `XF86AudioPrev` / `XF86AudioNext` | playerctl play-pause / previous / next |
+| `Mod+A` | Menu: app launcher |
+| `Mod+Shift+S` | Menu: screenshot (save or clipboard; all, monitor, window, region), Flameshot, Satty |
+| `Mod+Ctrl+S` / `Mod+Ctrl+Shift+S` | niri screenshot: window / screen |
+| `Mod+Shift+R` | Menu: record monitor or region to `~/Videos/Recordings/`, `q` stops |
+| `Mod+Insert` / `Mod+Shift+Insert` / `Mod+Delete` | Dynamic cast: window / monitor / clear |
+| `XF86Audio{Play,Prev,Next}` | playerctl |
 
 </details>
 
-## Development
+## Working on it
 
 ```bash
-nix fmt                # deadnix, statix, alejandra via treefmt
-nix flake check        # formatting, statix and the module eval
-just check             # nix flake check --print-build-logs
+nix fmt            # deadnix, statix, alejandra
+nix flake check    # formatting, statix, and an eval of the module (never builds it)
 ```
 
-The module check writes the evaluated toplevel's `drvPath` to a file; it never
-builds the system.
-
-<details>
-<summary><b>Layout</b></summary>
-
-```text
-.
-├── flake.nix                 # inputs, nixosModules, formatter, checks
-├── treefmt.nix               # nix fmt: deadnix → statix → alejandra
-├── config/
-│   ├── default.nix           # NixOS module: options, niri, portals, HM wiring
-│   ├── settings.nix          # compositor settings
-│   ├── rules.nix             # window and layer rules
-│   └── binds/
-│       ├── default.nix       # core binds, menus, launcher
-│       ├── screenshots.nix
-│       └── screenrecording.nix
-├── docs/context/             # why things are the way they are
-└── Justfile
-```
-
-</details>
+Settings live in `config/settings.nix`, rules in `config/rules.nix`, binds in
+`config/binds/`. [`docs/context/`](docs/context/README.md) explains why things
+are built the way they are.
