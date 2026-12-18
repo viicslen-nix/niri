@@ -31,6 +31,7 @@
         key = "a";
         desc = "All monitors";
         preCmd = "${sleep} 0.8";
+        setup = "";
         grimArgs = "";
         saveCmd = null;
         clipCmd = null;
@@ -39,6 +40,7 @@
         key = "m";
         desc = "Single monitor";
         preCmd = "${sleep} 0.8";
+        setup = "";
         grimArgs = "";
         saveCmd = ''${niriAction} screenshot-screen --path "$FILE"'';
         clipCmd = ''${niriAction} screenshot-screen --write-to-disk false'';
@@ -47,6 +49,7 @@
         key = "w";
         desc = "Single window";
         preCmd = "${sleep} 0.8";
+        setup = "";
         grimArgs = "";
         saveCmd = ''${niriAction} screenshot-window --path "$FILE"'';
         clipCmd = ''${niriAction} screenshot-window --write-to-disk false'';
@@ -55,37 +58,68 @@
         key = "r";
         desc = "Region";
         preCmd = "";
-        grimArgs = "-g \"$(${lib.getExe pkgs.slurp})\"";
+        setup = "GEOM=$(${lib.getExe pkgs.slurp})";
+        grimArgs = ''-g "$GEOM"'';
         saveCmd = null;
         clipCmd = null;
       }
     ];
 
-    saveScopeMenu = mkMenu (
-      map (scope: {
-        inherit (scope) key desc;
-        cmd = mkShotScript "niri-shot-save-${scope.key}" ''
-          ${scope.preCmd}
-          FILE=${screenshotFile}
-          mkdir -p "$(dirname "$FILE")"
-          ${
-            if scope.saveCmd != null
-            then scope.saveCmd
-            else ''
-              ${grim} ${scope.grimArgs} "$FILE"
-              ${wlCopy} < "$FILE"
-            ''
-          }
-        '';
-      })
-      screenshotScopes
-    );
+    # Sleep after setup, so a region is picked before the wait, not after it.
+    saveScopeMenuAfter = secs:
+      mkMenu (
+        map (scope: {
+          inherit (scope) key desc;
+          cmd = mkShotScript "niri-shot-save-${scope.key}-${toString secs}s" ''
+            ${scope.preCmd}
+            ${scope.setup}
+            ${sleep} ${toString secs}
+            FILE=${screenshotFile}
+            mkdir -p "$(dirname "$FILE")"
+            ${
+              if scope.saveCmd != null
+              then scope.saveCmd
+              else ''
+                ${grim} ${scope.grimArgs} "$FILE"
+                ${wlCopy} < "$FILE"
+              ''
+            }
+          '';
+        })
+        screenshotScopes
+        ++ optional (secs > 0) {
+          key = "f";
+          desc = "Open with Flameshot";
+          cmd = flameshotGuiAfter secs;
+        }
+      );
+    saveScopeMenu = saveScopeMenuAfter 0;
+
+    delayMenu = mkMenu (map (d: {
+        inherit (d) key;
+        desc = "${toString d.secs} seconds";
+        cmd = saveScopeMenuAfter d.secs;
+      }) [
+        {
+          key = "3";
+          secs = 3;
+        }
+        {
+          key = "5";
+          secs = 5;
+        }
+        {
+          key = "0";
+          secs = 10;
+        }
+      ]);
 
     clipboardScopeMenu = mkMenu (
       map (scope: {
         inherit (scope) key desc;
         cmd = mkShotScript "niri-shot-clip-${scope.key}" ''
           ${scope.preCmd}
+          ${scope.setup}
           ${
             if scope.clipCmd != null
             then scope.clipCmd
@@ -96,15 +130,17 @@
       screenshotScopes
     );
 
-    flameshotGui = mkShotScript "niri-shot-flameshot-gui" ''
-      ${sleep} 0.2
-      exec ${envCmd} \
-        DISPLAY= \
-        XDG_CURRENT_DESKTOP=sway \
-        XDG_SESSION_DESKTOP=sway \
-        QT_QPA_PLATFORM=wayland \
-        ${lib.getExe pkgs.flameshot} gui
-    '';
+    flameshotGuiAfter = secs:
+      mkShotScript "niri-shot-flameshot-gui-${toString secs}s" ''
+        ${sleep} ${toString secs}
+        exec ${envCmd} \
+          DISPLAY= \
+          XDG_CURRENT_DESKTOP=sway \
+          XDG_SESSION_DESKTOP=sway \
+          QT_QPA_PLATFORM=wayland \
+          ${lib.getExe pkgs.flameshot} gui
+      '';
+    flameshotGui = flameshotGuiAfter "0.2";
 
     sattyEdit = mkShotScript "niri-shot-satty" ''
       FILE=${screenshotFile}
@@ -129,6 +165,11 @@
         key = "c";
         desc = "Clipboard only";
         cmd = clipboardScopeMenu;
+      }
+      {
+        key = "d";
+        desc = "Delay";
+        cmd = delayMenu;
       }
       {
         key = "f";
